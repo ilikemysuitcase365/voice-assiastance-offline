@@ -1,0 +1,54 @@
+import speech_recognition as sr
+import pyttsx3
+from googletrans import Translator
+def speak(text, language="en"):
+  engine = pyttsx3.init()
+  engine.setProperty("rate", 150)
+  voices = engine.getProperty("voices")
+  if language == "en":
+    engine.setProperty("voice", voices[0].id)
+  else:
+    engine.setProperty("voice", voices[1].id)  
+  engine.say(text)
+  engine.runAndWait()
+def speech_to_text():
+   recognizer = sr.Recognizer()
+   with sr.Microphone() as source:
+     print("Speak something...")
+     audio = recognizer.listen(source)
+   try:
+     text = recognizer.recognize_google(audio)
+     print("You said:", text)
+     return text
+   except sr.UnknownValueError:
+     print("Sorry, I could not understand what you said.")
+     return None
+   except sr.RequestError as e:
+     print(f"Error with the speech recognition service; {e}")
+   return ""
+def translate_text(text, target_language="en"):
+  translator = Translator()
+  translation = translator.translate(text, dest=target_language)
+  return translation
+def display_lanaguage_options():
+  print("Select the target language:")
+  print("1. Hindi (hi)")
+  print("2. Tamil (ta)")
+  print("3. Telugu (te")
+  print("4. Bengali (bn)")
+  print("5. Marathi (mr)")
+  print("6. Gujarati (gu)")
+  print("7. Malayalam (ml)")
+  print("8. Punjabi(pa")
+  choice = input("Enter the number of your choice: ")
+  language_dict = { "1": "hi", "2": "ta", "3": "te", "4": "bn", "5": "mr", "6": "gu", "7": "ml", "8": "pa" }
+  return language_dict.get(choice, "es")
+def main():
+  target_language = display_lanaguage_options()
+  original_text = speech_to_text()
+  if original_text:
+     translated_text = translate_text(original_text, target_language=target_language)
+     speak(translated_text, language="en")
+     print("Translated text:", translated_text)
+if __name__ == "__main__":
+  main()
